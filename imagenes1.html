@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+
+  <!-- P5.js facilitarnos la gestión de: canvas, sonido, cámara, vídeo-->
+  <script src="https://cdn.jsdelivr.net/npm/p5@1.11.13/lib/p5.min.js"></script>
+
+  <!-- ML5.js (ML) - Última versión-->
+  <script src="https://unpkg.com/ml5@1/dist/ml5.min.js"></script>
+</head>
+<body>
+
+  <h2>Reconocimiento de imagenes</h2>
+
+  <!-- Lista de imágenes -->
+  <select id="listaImagenes">
+    <option value="perro01.jpg">Perro</option>
+    <option value="gato01.jpg">Gato</option>
+    <option value="leon01.jpg">León</option>
+  </select>
+
+  <input type="text" id="descripcion">
+
+  <script>
+    //console.log('Versión ML5:', ml5.version)
+    let classifier //ML5
+    let img        //Imágen (JPG)
+    let label      //Descripción
+    let confidence //Nivel de confianza
+
+    //Pre configuración
+    function preload(){
+      classifier = ml5.imageClassifier("MobileNet")
+      img = loadImage('images/perro01.jpg') //función de P5
+    }
+
+    //Configuración - entorno
+    function setup(){
+      //<canvas></canvas>
+      createCanvas(400,400) //ancho x alto
+      classifier.classify(img, gotResult)
+
+      //image(Renderizar la imágen en el canvas[0])
+      image(img, 0, 0, width, height)
+
+      //Evento para cambiar imagen
+      document.getElementById("listaImagenes")
+      .addEventListener("change", cambiarImagen)
+    }
+
+    //Cambiar imagen
+    function cambiarImagen(){
+
+      const nombreImagen =
+      document.getElementById("listaImagenes").value
+
+      img = loadImage('images/' + nombreImagen, ()=>{
+
+        background(255)
+
+        image(img, 0, 0, width, height)
+
+        classifier.classify(img, gotResult)
+      })
+    }
+
+    //Resultados
+    function gotResult(result){
+      console.log(result)
+
+      //Renderizar el resultado sobre la imagen (canvas)
+      label = `Descripción: ${result[0].label}`
+      confidence = `Confianza: ${result[0].confidence}`
+
+      document.getElementById("descripcion").value = label
+
+      background(255)
+
+      image(img, 0, 0, width, height)
+
+      textSize(18) //Tamaño de fuente
+      fill(255)    //Color fill -> RGB(255, 255, 255)
+      stroke(0)    //Borde
+
+      //agrega texto en el canvas[0], ejeX, ejeY
+      text(label,20,30)
+      text(confidence,20, 50)
+    }
+
+    document.addEventListener("DOMContentLoaded", ()=>{
+       console.log("Documento listo")
+    })
+  </script>
+  
+</body>
+</html>
